@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הארון שלי</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAFAF7;
+    --charcoal: #1A1A1A;
+    --stone: #8A8278;
+    --terracotta: #C4714A;
+    --gold: #C9A84C;
+    --light-stone: #E8E3DB;
+    --shadow: rgba(26,26,26,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  header {
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  .subtitle {
+    font-size: 0.7rem;
+    color: var(--stone);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-actions { display: flex; gap: 10px; }
+
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    border-radius: 4px;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .btn-primary { background: var(--terracotta); color: white; }
+  .btn-primary:hover { background: #b5603b; }
+  .btn-outline-light { background: transparent; color: var(--cream); border: 1px solid rgba(255,255,255,0.35); }
+  .btn-outline-light:hover { border-color: var(--cream); }
+  .btn-ghost { background: white; color: var(--stone); border: 1px solid var(--light-stone); font-size: 0.75rem; padding: 6px 12px; }
+  .btn-ghost:hover { background: var(--cream); }
+  .btn-cancel { background: var(--cream); color: var(--charcoal); border: 1px solid var(--light-stone); }
+  .btn-cancel:hover { background: var(--light-stone); }
+  .btn-sm { padding: 4px 10px; font-size: 0.68rem; border-radius: 3px; }
+
+  .app-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: calc(100vh - 62px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--warm-white);
+    border-left: 1px solid var(--light-stone);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--light-stone);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--stone);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active { color: var(--charcoal); border-bottom-color: var(--terracotta); font-weight: 600; }
+
+  .category-filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--light-stone);
+  }
+
+  .cat-btn {
+    padding: 5px 4px;
+    border: 1px solid var(--light-stone);
+    background: white;
+    border-radius: 20px;
+    font-size: 0.58rem;
+    cursor: pointer;
+    text-align: center;
+    color: var(--stone);
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  .cat-btn.active { background: var(--charcoal); color: white; border-color: var(--charcoal); }
+
+  .items-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    align-content: start;
+  }
+
+  .wardrobe-item {
+    background: white;
+    border-radius: 7px;
+    overflow: hidden;
+    cursor: grab;
+    border: 1px solid var(--light-stone);
+    transition: all 0.2s;
+    position: relative;
+    user-select: none;
+  }
+
+  .wardrobe-item:hover { box-shadow: 0 4px 14px var(--shadow); transform: translateY(-2px); border-color: var(--stone); }
+  .wardrobe-item.dragging { opacity: 0.4; }
+
+  .item-img-wrap {
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .item-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .placeholder-icon { font-size: 1.8rem; opacity: 0.35; }
+
+  .item-info { padding: 5px 7px; }
+  .item-brand { font-size: 0.6rem; color: var(--stone); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .item-cat-badge {
+    position: absolute; top: 3px; right: 3px;
+    background: rgba(26,26,26,0.65); color: white;
+    font-size: 0.5rem; padding: 2px 4px; border-radius: 3px;
+  }
+
+  .wishlist-badge {
+    position: absolute; top: 3px; left: 3px;
+    background: var(--terracotta); color: white;
+    font-size: 0.55rem; padding: 2px 4px; border-radius: 3px;
+  }
+
+  .add-item-btn {
+    display: flex; align-items: center; justify-content: center;
+    aspect-ratio: 1;
+    background: var(--cream);
+    border: 2px dashed var(--light-stone);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 1.3rem;
+    color: var(--stone);
+    transition: all 0.2s;
+  }
+  .add-item-btn:hover { border-color: var(--stone); background: white; }
+
+  /* MAIN */
+  .main-area { display: flex; flex-direction: column; overflow: hidden; }
+
+  .main-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--light-stone);
+    background: var(--warm-white);
+    padding: 0 20px;
+  }
+
+  .main-tab {
+    padding: 13px 18px;
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--stone);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .main-tab.active { color: var(--charcoal); border-bottom-color: var(--terracotta); font-weight: 600; }
+
+  .canvas-view { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+  .canvas-toolbar {
+    padding: 9px 18px;
+    display: flex; gap: 8px; align-items: center;
+    border-bottom: 1px solid var(--light-stone);
+    background: var(--warm-white);
+  }
+
+  .canvas-toolbar input {
+    flex: 1; padding: 7px 12px;
+    border: 1px solid var(--light-stone); border-radius: 4px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    background: white; direction: rtl;
+  }
+  .canvas-toolbar input:focus { outline: none; border-color: var(--stone); }
+
+  .canvas-area {
+    flex: 1; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 15% 25%, rgba(196,113,74,0.05) 0%, transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(107,123,94,0.05) 0%, transparent 50%),
+      var(--cream);
+  }
+
+  .canvas-drop-zone { width: 100%; height: 100%; position: relative; }
+
+  .canvas-empty {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center; color: var(--stone); pointer-events: none;
+  }
+  .canvas-empty .big-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.25; }
+  .canvas-empty p { font-size: 0.85rem; opacity: 0.5; }
+
+  .canvas-item {
+    position: absolute; cursor: move; user-select: none;
+  }
+
+  .canvas-item.selected .canvas-item-inner {
+    outline: 2px solid var(--terracotta); outline-offset: 2px;
+  }
+
+  .canvas-item-inner {
+    background: white; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.13);
+  }
+
+  .canvas-item-inner img { display: block; width: 120px; height: 120px; object-fit: cover; }
+  .ci-placeholder {
+    display: flex; align-items: center; justify-content: center;
+    width: 120px; height: 120px;
+    background: var(--cream); font-size: 2.5rem;
+  }
+
+  .canvas-item-controls {
+    display: none; position: absolute; top: -9px; left: -9px; gap: 4px;
+  }
+  .canvas-item.selected .canvas-item-controls { display: flex; }
+
+  .ctrl-btn {
+    width: 22px; height: 22px; border-radius: 50%; border: none;
+    cursor: pointer; font-size: 0.68rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .ctrl-delete { background: #e74c3c; color: white; }
+
+  .canvas-hint {
+    padding: 8px 18px; border-top: 1px solid var(--light-stone);
+    background: var(--warm-white); font-size: 0.72rem; color: var(--stone);
+  }
+
+  /* OUTFITS */
+  .outfits-view { flex: 1; overflow-y: auto; padding: 20px; display: none; }
+
+  .outfits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .outfit-card {
+    background: white; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--light-stone); transition: all 0.2s;
+  }
+  .outfit-card:hover { box-shadow: 0 6px 20px var(--shadow); transform: translateY(-2px); }
+
+  .outfit-preview {
+    background: var(--cream); padding: 10px;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 3px; min-height: 90px;
+  }
+
+  .outfit-preview-item {
+    aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: white;
+  }
+  .outfit-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+
+  .outfit-card-info { padding: 10px 12px; }
+  .outfit-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; margin-bottom: 5px; }
+  .outfit-meta {
+    font-size: 0.68rem; color: var(--stone);
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .stars { color: var(--gold); letter-spacing: 1px; cursor: pointer; }
+  .outfit-actions { display: flex; gap: 5px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,26,26,0.55); z-index: 1000;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: white; border-radius: 14px; width: 440px; max-width: 95vw;
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: modalIn 0.22s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    background: var(--charcoal); color: var(--cream);
+    padding: 18px 22px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-header h2 { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+  .modal-close { background: none; border: none; color: var(--cream); cursor: pointer; font-size: 1.2rem; opacity: 0.65; }
+  .modal-close:hover { opacity: 1; }
+
+  .modal-body { padding: 20px 22px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block; font-size: 0.72rem; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--stone); margin-bottom: 5px;
+  }
+  .form-group input, .form-group select {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--light-stone); border-radius: 5px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    direction: rtl; background: white; transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--terracotta); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .image-upload-area {
+    border: 2px dashed var(--light-stone); border-radius: 8px;
+    padding: 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .image-upload-area:hover { border-color: var(--terracotta); background: var(--cream); }
+
+  #imagePreview {
+    width: 80px; height: 80px; object-fit: cover;
+    border-radius: 6px; display: none; margin: 0 auto 8px;
+  }
+  .upload-icon { font-size: 1.8rem; color: var(--stone); margin-bottom: 6px; }
+  .upload-text { font-size: 0.78rem; color: var(--stone); }
+
+  .modal-footer {
+    padding: 14px 22px; border-top: 1px solid var(--light-stone);
+    display: flex; gap: 8px; justify-content: flex-end;
+  }
+
+  .rating-stars { font-size: 1.6rem; color: var(--gold); cursor: pointer; letter-spacing: 3px; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--charcoal); color: var(--cream);
+    padding: 10px 22px; border-radius: 8px; font-size: 0.82rem;
+    z-index: 9999; transition: transform 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3); pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--light-stone); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>הארון שלי</h1>
+    <div class="subtitle">Wardrobe & Outfit Builder</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline-light" id="btnOpenAdd">+ הוסף פריט</button>
+    <button class="btn btn-primary" id="btnSaveOutfit">שמור אאוטפיט</button>
+  </div>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-tabs">
+      <button class="tab-btn active" data-wardrobe="closet">הארון שלי</button>
+      <button class="tab-btn" data-wardrobe="wishlist">Wishlist</button>
+    </div>
+    <div class="category-filters" id="categoryFilters"></div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </aside>
+
+  <main class="main-area">
+    <div class="main-tabs">
+      <button class="main-tab active" data-view="canvas">הרכבת אאוטפיט</button>
+      <button class="main-tab" data-view="outfits">אאוטפיטים שמורים</button>
+    </div>
+
+    <div class="canvas-view" id="canvasView">
+      <div class="canvas-toolbar">
+        <input type="text" id="outfitNameInput" placeholder="שם האאוטפיט...">
+        <button class="btn btn-ghost" id="btnClearCanvas">נקה</button>
+      </div>
+      <div class="canvas-area">
+        <div class="canvas-drop-zone" id="canvasDropZone">
+          <div class="canvas-empty" id="canvasEmpty">
+            <div class="big-icon">✦</div>
+            <p>גרור פריטים מהארון ליצירת אאוטפיט</p>
+          </div>
+        </div>
+      </div>
+      <div class="canvas-hint">לחצי על פריט בבד לבחירה · לחצי ✕ למחיקה</div>
+    </div>
+
+    <div class="outfits-view" id="outfitsView">
+      <div class="outfits-grid" id="outfitsGrid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>הוסף פריט לארון</h2>
+      <button class="modal-close" data-close="addModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="image-upload-area" id="uploadArea">
+        <img id="imagePreview" alt="">
+        <div id="uploadPlaceholder">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">לחצי להעלאת תמונה</div>
+        </div>
+      </div>
+      <input type="file" id="imageInput" accept="image/*" style="display:none">
+      <div style="margin-top:14px;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>קטגוריה</label>
+            <select id="itemCategory">
+              <option>חולצות טי ובייסיק</option>
+              <option>חולצות מכופתרות</option>
+              <option>ג'ינסים</option>
+              <option>מכנסיים</option>
+              <option>חצאיות</option>
+              <option>שמלות</option>
+              <option>Knit & Sweat</option>
+              <option>Jackets & Cardis</option>
+              <option>מעילים</option>
+              <option>נעליים</option>
+              <option>אקססוריז</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>סוג</label>
+            <select id="itemType">
+              <option value="closet">ארון</option>
+              <option value="wishlist">Wishlist</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>מותג</label>
+          <input type="text" id="itemBrand" placeholder="למשל: Zara, Mango...">
+        </div>
+        <div class="form-group">
+          <label>קישור לאתר</label>
+          <input type="text" id="itemLink" placeholder="https://...">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-cancel" data-close="addModal">ביטול</button>
+      <button class="btn btn-primary" id="btnSaveItem">הוסף לארון</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE OUTFIT MODAL -->
+<div class="modal-overlay" id="saveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>שמור אאוטפיט</h2>
+      <button class="modal-close" data-close="saveModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>שם האאוטפיט</label>
+        <input type="text" id="saveOutfitName" placeholder="למשל: יום ראשון בבוקר...">
+      </div>
+      <div class="form-group">
+        <label>דירוג</label>
+        <div class="rating-stars" id="ratingStars">
+          <span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span><span data-star="4">☆</span><span data-star="5">☆</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-cancel" data-close="saveModal">ביטול</button>
+      <button class="btn btn-primary" id="btnConfirmSave">שמור</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let items   = JSON.parse(localStorage.getItem('wb_items')   || '[]');
+let outfits = JSON.parse(localStorage.getItem('wb_outfits') || '[]');
+let currentWardrobe = 'closet';
+let currentCategory = 'הכל';
+let currentImageData = null;
+let canvasItems = [];
+let selectedCid = null;
+let currentRating = 0;
+let draggingCid = null, dragOX = 0, dragOY = 0;
+
+const CATEGORIES = [
+  'הכל',
+  'חולצות טי ובייסיק',
+  'חולצות מכופתרות',
+  "ג'ינסים",
+  'מכנסיים',
+  'חצאיות',
+  'שמלות',
+  'Knit & Sweat',
+  'Jackets & Cardis',
+  'מעילים',
+  'נעליים',
+  'אקססוריז'
+];
+
+const CAT_ICONS = {
+  "חולצות טי ובייסיק": "👕",
+  "חולצות מכופתרות": "👔",
+  "ג'ינסים": "🩳",
+  "מכנסיים": "👖",
+  "חצאיות": "🩰",
+  "שמלות": "👗",
+  "Knit & Sweat": "🧶",
+  "Jackets & Cardis": "🧥",
+  "מעילים": "🧤",
+  "נעליים": "👟",
+  "אקססוריז": "💍"
+};
+
+function saveData() {
+  localStorage.setItem('wb_items', JSON.stringify(items));
+  localStorage.setItem('wb_outfits', JSON.stringify(outfits));
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── Category filters ──────────────────────────────────────────────────────────
+function renderCategoryFilters() {
+  const wrap = document.getElementById('categoryFilters');
+  wrap.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat === currentCategory ? ' active' : '');
+    // Shorten long labels
+    const label = cat === 'הכל' ? 'הכל' :
+      cat === 'חולצות טי ובייסיק' ? 'טי ובייסיק' :
+      cat === 'חולצות מכופתרות' ? 'מכופתרות' :
+      cat === 'Knit & Sweat' ? 'Knit & Sweat' :
+      cat === 'Jackets & Cardis' ? 'Jackets' :
+      cat;
+    btn.textContent = label;
+    btn.title = cat;
+    btn.addEventListener('click', () => {
+      currentCategory = cat;
+      renderCategoryFilters();
+      renderItems();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+// ── Items ─────────────────────────────────────────────────────────────────────
+function renderItems() {
+  const grid = document.getElementById('itemsGrid');
+  const filtered = items.filter(i =>
+    i.type === currentWardrobe &&
+    (currentCategory === 'הכל' || i.category === currentCategory)
+  );
+
+  grid.innerHTML = '';
+
+  const addBtn = document.createElement('div');
+  addBtn.className = 'add-item-btn';
+  addBtn.textContent = '+';
+  addBtn.addEventListener('click', openAddModal);
+  grid.appendChild(addBtn);
+
+  filtered.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'wardrobe-item';
+    el.draggable = true;
+
+    el.innerHTML = `
+      <div class="item-img-wrap">
+        ${item.image ? `<img src="${item.image}" alt="">` : `<div class="placeholder-icon">${CAT_ICONS[item.category] || '👔'}</div>`}
+      </div>
+      <div class="item-info"><div class="item-brand">${item.brand || item.category}</div></div>
+      <div class="item-cat-badge">${item.category.slice(0,6)}</div>
+      ${item.type === 'wishlist' ? '<div class="wishlist-badge">♡</div>' : ''}
+    `;
+
+    el.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('itemId', item.id);
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+
+    grid.appendChild(el);
+  });
+}
+
+// ── Wardrobe tabs ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentWardrobe = btn.dataset.wardrobe;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderItems();
+  });
+});
+
+// ── Main tabs ─────────────────────────────────────────────────────────────────
+document.querySelectorAll('.main-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.main-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (btn.dataset.view === 'canvas') {
+      document.getElementById('canvasView').style.display = 'flex';
+      document.getElementById('outfitsView').style.display = 'none';
+    } else {
+      document.getElementById('canvasView').style.display = 'none';
+      document.getElementById('outfitsView').style.display = 'block';
+      renderOutfits();
+    }
+  });
+});
+
+// ── Canvas ────────────────────────────────────────────────────────────────────
+const canvasZone = document.getElementById('canvasDropZone');
+
+canvasZone.addEventListener('dragover', e => e.preventDefault());
+canvasZone.addEventListener('drop', e => {
+  e.preventDefault();
+  const itemId = e.dataTransfer.getData('itemId');
+  if (!itemId) return;
+  const rect = canvasZone.getBoundingClientRect();
+  const x = Math.max(0, e.clientX - rect.left - 60);
+  const y = Math.max(0, e.clientY - rect.top - 60);
+  canvasItems.push({ id: 'c' + Date.now(), itemId, x, y });
+  document.getElementById('canvasEmpty').style.display = 'none';
+  renderCanvas();
+});
+
+function renderCanvas() {
+  document.querySelectorAll('.canvas-item').forEach(el => el.remove());
+
+  canvasItems.forEach(ci => {
+    const item = items.find(i => i.id === ci.itemId);
+    if (!item) return;
+
+    const el = document.createElement('div');
+    el.className = 'canvas-item' + (selectedCid === ci.id ? ' selected' : '');
+    el.style.left = ci.x + 'px';
+    el.style.top  = ci.y + 'px';
+    el.dataset.cid = ci.id;
+
+    el.innerHTML = `
+      <div class="canvas-item-controls">
+        <button class="ctrl-btn ctrl-delete">✕</button>
+      </div>
+      <div class="canvas-item-inner">
+        ${item.image ? `<img src="${item.image}" style="width:120px;height:120px;">` : `<div class="ci-placeholder">${CAT_ICONS[item.category] || '👔'}</div>`}
+      </div>
+    `;
+
+    el.querySelector('.ctrl-delete').addEventListener('click', e => {
+      e.stopPropagation();
+      canvasItems = canvasItems.filter(c => c.id !== ci.id);
+      selectedCid = null;
+      if (canvasItems.length === 0) document.getElementById('canvasEmpty').style.display = 'block';
+      renderCanvas();
+    });
+
+    el.addEventListener('mousedown', e => {
+      if (e.target.classList.contains('ctrl-btn')) return;
+      selectedCid = ci.id;
+      draggingCid = ci.id;
+      const rect = el.getBoundingClientRect();
+      dragOX = e.clientX - rect.left;
+      dragOY = e.clientY - rect.top;
+      renderCanvas();
+      e.preventDefault();
+    });
+
+    canvasZone.appendChild(el);
+  });
+}
+
+document.addEventListener('mousemove', e => {
+  if (!draggingCid) return;
+  const ci = canvasItems.find(c => c.id === draggingCid);
+  if (!ci) return;
+  const zr = canvasZone.getBoundingClientRect();
+  ci.x = Math.max(0, e.clientX - zr.left - dragOX);
+  ci.y = Math.max(0, e.clientY - zr.top  - dragOY);
+  const el = document.querySelector(`[data-cid="${ci.id}"]`);
+  if (el) { el.style.left = ci.x + 'px'; el.style.top = ci.y + 'px'; }
+});
+
+document.addEventListener('mouseup', () => { draggingCid = null; });
+
+canvasZone.addEventListener('mousedown', e => {
+  if (!e.target.closest('.canvas-item')) { selectedCid = null; renderCanvas(); }
+});
+
+document.getElementById('btnClearCanvas').addEventListener('click', () => {
+  canvasItems = []; selectedCid = null;
+  document.getElementById('canvasEmpty').style.display = 'block';
+  renderCanvas();
+});
+
+// ── Add item ──────────────────────────────────────────────────────────────────
+function openAddModal() {
+  currentImageData = null;
+  document.getElementById('imagePreview').style.display = 'none';
+  document.getElementById('uploadPlaceholder').style.display = 'block';
+  document.getElementById('itemBrand').value = '';
+  document.getElementById('itemLink').value = '';
+  document.getElementById('imageInput').value = '';
+  document.getElementById('addModal').classList.add('open');
+}
+
+document.getElementById('btnOpenAdd').addEventListener('click', openAddModal);
+
+document.getElementById('uploadArea').addEventListener('click', () => {
+  document.getElementById('imageInput').click();
+});
+
+document.getElementById('imageInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentImageData = ev.target.result;
+    const preview = document.getElementById('imagePreview');
+    preview.src = currentImageData;
+    preview.style.display = 'block';
+    document.getElementById('uploadPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('btnSaveItem').addEventListener('click', () => {
+  items.push({
+    id: Date.now().toString(),
+    category: document.getElementById('itemCategory').value,
+    type:     document.getElementById('itemType').value,
+    brand:    document.getElementById('itemBrand').value.trim(),
+    link:     document.getElementById('itemLink').value.trim(),
+    image:    currentImageData || null,
+    addedAt:  new Date().toLocaleDateString('he-IL')
+  });
+  saveData();
+  document.getElementById('addModal').classList.remove('open');
+  renderItems();
+  showToast('הפריט נוסף לארון ✓');
+});
+
+// ── Save outfit ───────────────────────────────────────────────────────────────
+document.getElementById('btnSaveOutfit').addEventListener('click', () => {
+  if (canvasItems.length === 0) { showToast('הוסיפי פריטים לפני השמירה'); return; }
+  document.getElementById('saveOutfitName').value = document.getElementById('outfitNameInput').value;
+  currentRating = 0;
+  updateStars(0);
+  document.getElementById('saveModal').classList.add('open');
+});
+
+document.getElementById('ratingStars').addEventListener('click', e => {
+  if (e.target.dataset.star) { currentRating = +e.target.dataset.star; updateStars(currentRating); }
+});
+
+function updateStars(n) {
+  document.querySelectorAll('#ratingStars span').forEach((s, i) => { s.textContent = i < n ? '★' : '☆'; });
+}
+
+document.getElementById('btnConfirmSave').addEventListener('click', () => {
+  const name = document.getElementById('saveOutfitName').value.trim() || 'אאוטפיט ללא שם';
+  outfits.unshift({
+    id: Date.now().toString(), name, rating: currentRating,
+    canvasItems: JSON.parse(JSON.stringify(canvasItems)),
+    savedAt: new Date().toLocaleDateString('he-IL')
+  });
+  saveData();
+  document.getElementById('saveModal').classList.remove('open');
+  showToast('האאוטפיט נשמר! ✓');
+});
+
+// ── Outfits ───────────────────────────────────────────────────────────────────
+function renderOutfits() {
+  const grid = document.getElementById('outfitsGrid');
+  grid.innerHTML = '';
+
+  if (outfits.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--stone);">
+      <div style="font-size:2rem;margin-bottom:10px;opacity:0.3;">✦</div><p>עדיין אין אאוטפיטים שמורים</p></div>`;
+    return;
+  }
+
+  outfits.forEach(outfit => {
+    const previewItems = outfit.canvasItems.slice(0, 6)
+      .map(ci => items.find(i => i.id === ci.itemId)).filter(Boolean);
+
+    const card = document.createElement('div');
+    card.className = 'outfit-card';
+    card.innerHTML = `
+      <div class="outfit-preview">
+        ${previewItems.map(item => `
+          <div class="outfit-preview-item">
+            ${item.image ? `<img src="${item.image}" alt="">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--cream);">${CAT_ICONS[item.category]||'👔'}</div>`}
+          </div>`).join('')}
+        ${Array(Math.max(0,3-previewItems.length)).fill('<div class="outfit-preview-item"></div>').join('')}
+      </div>
+      <div class="outfit-card-info">
+        <div class="outfit-name">${outfit.name}</div>
+        <div class="outfit-meta">
+          <span>${outfit.savedAt}</span>
+          <div class="stars">
+            ${[1,2,3,4,5].map(n=>`<span data-oid="${outfit.id}" data-n="${n}">${n<=outfit.rating?'★':'☆'}</span>`).join('')}
+          </div>
+        </div>
+        <div class="outfit-actions">
+          <button class="btn btn-ghost btn-sm" data-load="${outfit.id}">ערוך</button>
+          <button class="btn btn-sm" style="background:var(--cream);border:1px solid var(--light-stone);color:var(--stone);" data-del="${outfit.id}">מחק</button>
+        </div>
+      </div>
+    `;
+
+    card.querySelectorAll('.stars span').forEach(s => {
+      s.addEventListener('click', () => {
+        const o = outfits.find(x => x.id === s.dataset.oid);
+        if (o) { o.rating = +s.dataset.n; saveData(); renderOutfits(); }
+      });
+    });
+
+    card.querySelector('[data-load]').addEventListener('click', () => {
+      const o = outfits.find(x => x.id === outfit.id);
+      if (!o) return;
+      canvasItems = JSON.parse(JSON.stringify(o.canvasItems));
+      document.getElementById('outfitNameInput').value = o.name;
+      selectedCid = null;
+      document.getElementById('canvasEmpty').style.display = canvasItems.length ? 'none' : 'block';
+      document.querySelectorAll('.main-tab').forEach(b => b.classList.remove('active'));
+      document.querySelector('.main-tab[data-view="canvas"]').classList.add('active');
+      document.getElementById('canvasView').style.display = 'flex';
+      document.getElementById('outfitsView').style.display = 'none';
+      renderCanvas();
+      showToast('האאוטפיט נטען לעריכה');
+    });
+
+    card.querySelector('[data-del]').addEventListener('click', () => {
+      if (!confirm('למחוק?')) return;
+      outfits = outfits.filter(o => o.id !== outfit.id);
+      saveData(); renderOutfits();
+      showToast('האאוטפיט נמחק');
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+// ── Close modals ──────────────────────────────────────────────────────────────
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+});
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderCategoryFilters();
+renderItems();
+</script>
+</body>
+</html>
